@@ -6,12 +6,21 @@ root=/srv/noghtebar
 repository=noghtebar/AlamutBar
 registry=ghcr.io/noghtebar/alamutbar
 services=(backend web driver owner inspector)
-read -r revision backend web driver owner inspector actor extra
-read -r registry_token
-[[ $revision =~ ^[0-9a-f]{40}$ && $actor =~ ^[A-Za-z0-9_-]+(\[bot\])?$ && -z $extra ]]
-[[ $registry_token =~ ^[A-Za-z0-9_]+$ ]]
+
+fail() {
+    printf '%s\n' "$1" >&2
+    exit 1
+}
+
+read -r revision backend web driver owner inspector actor extra || fail 'Missing release manifest.'
+IFS= read -r registry_token || fail 'Missing registry credential.'
+[[ $revision =~ ^[0-9a-f]{40}$ && $actor =~ ^[A-Za-z0-9_-]+(\[bot\])?$ && -z $extra ]] ||
+    fail 'Invalid release manifest.'
+# GitHub credentials are opaque. Reject whitespace and controls without assuming a token format.
+[[ -n $registry_token && ${#registry_token} -le 16384 && $registry_token != *[[:space:][:cntrl:]]* ]] ||
+    fail 'Invalid registry credential.'
 for service in "${services[@]}"; do
-    [[ ${!service} =~ ^sha256:[0-9a-f]{64}$ ]]
+    [[ ${!service} =~ ^sha256:[0-9a-f]{64}$ ]] || fail "Invalid image digest for $service."
 done
 
 exec 9>"$root/deploy.lock"
