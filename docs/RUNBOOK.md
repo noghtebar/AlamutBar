@@ -62,6 +62,46 @@ backend/.venv/Scripts/python.exe -m pip install -r backend/requirements.lock.txt
 
 ## Container deployment
 
+### GitHub Actions on noghtebar.ir
+
+The production workflow builds five Linux/amd64 images on GitHub Actions and
+hands their immutable digests to the existing Compose project. It runs after a
+deployable change lands on `main`. Use **Run workflow** on `main` to retry.
+Keep the `production` GitHub environment limited to the exact `main` branch.
+
+On the server, install `infra/deploy-production.sh` as root at
+`/usr/local/sbin/noghtebar-deploy` with mode `0755`. Give the dedicated
+`deploy-noghtebar` SSH account this exact sudoers entry (validate with `visudo`):
+
+```sudoers
+deploy-noghtebar ALL=(root) NOPASSWD: /usr/local/sbin/noghtebar-deploy ""
+```
+
+Authorize its deployment public key with the following prefix. Keep the
+account's authorized-keys file root-owned, and give the account no other sudo
+permissions or Docker-group membership.
+
+```text
+restrict,command="/usr/bin/sudo -n /usr/local/sbin/noghtebar-deploy" ssh-ed25519 <public-key>
+```
+
+Set `PRODUCTION_DEPLOY_KEY` as an environment secret and
+`PRODUCTION_KNOWN_HOSTS` as an environment variable under `production`.
+Use an independently verified SSH host key prefixed by the host alias
+`noghtebar-production`. The workflow uses its short-lived GitHub token to
+download the images from GHCR. Set the optional repository variables named in
+the workflow for public website verification and business display values.
+When changing the server-side script, reinstall it separately as root.
+
+The server serializes releases, pulls image layers, and restarts the
+application containers. It keeps MySQL and Redis running. Before a release
+that changes Django migrations, it saves a database dump in the restricted
+backup directory. After a successful health check, it switches
+`/srv/noghtebar/current`. If activation fails, it attempts to restore the prior
+application containers. Database migrations must be compatible with the
+previous release during rollout. The recovery path never restores a database
+dump automatically.
+
 Compose runs MySQL, Redis, one Django backend, standalone Next.js, three static React builds served by nginx, and a gateway for Django Admin. The five web services bind to loopback ports 3001–3005. The database and private media use named volumes. Run the following on the Linux server after completing `.env` and verifying a backup of any existing installation.
 
 ```sh
