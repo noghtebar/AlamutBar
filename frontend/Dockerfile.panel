@@ -3,7 +3,7 @@ WORKDIR /app
 COPY . .
 RUN npm ci
 ARG PANEL
-ARG SITE_URL=https://alamut.bar
+ARG SITE_URL=https://noghtebar.ir
 ENV SITE_URL=$SITE_URL
 RUN test "$PANEL" = driver -o "$PANEL" = owner -o "$PANEL" = inspector
 RUN npm run build --workspace=@alamut/$PANEL
