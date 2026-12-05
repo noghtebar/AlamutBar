@@ -60,6 +60,21 @@ If `files.pythonhosted.org` fails to resolve on this network, the verified insta
 backend/.venv/Scripts/python.exe -m pip install -r backend/requirements.lock.txt --index-url https://mirrors.tuna.tsinghua.edu.cn/pypi/web/simple
 ```
 
+## Local login SMS
+
+For SMS.ir, create and activate a verify template with one code parameter. Set these values in the ignored root `.env`, then restart Django.
+
+```dotenv
+SMS_PROVIDER=smsir
+SMS_IR_API_KEY=
+SMS_IR_TEMPLATE_ID=
+SMS_IR_CODE_PARAMETER=Code
+```
+
+Use the API key and template ID from the SMS.ir account. Set the parameter to the exact template variable name without hash signs. Request a code using the normal sign-in screen and an active local account with a phone you control. A live key and an active template are required to test handset delivery.
+
+Existing Melipayamak setups use their own template IDs and environment variables.
+
 ## Container deployment
 
 ### GitHub Actions on noghtebar.ir
