@@ -14,10 +14,10 @@ ARG API_INTERNAL_URL=http://backend:8000
 ARG SITE_URL=http://127.0.0.1:3001
 ARG APP_URL=
 ARG MULTI_APP=1
-ARG DRIVER_URL=https://driver.alamut.bar
-ARG OWNER_URL=https://owner.alamut.bar
-ARG INSPECTOR_URL=https://inspector.alamut.bar
-ARG ADMIN_URL=https://admin.alamut.bar
+ARG DRIVER_URL=https://driver.noghtebar.ir
+ARG OWNER_URL=https://owner.noghtebar.ir
+ARG INSPECTOR_URL=https://inspector.noghtebar.ir
+ARG ADMIN_URL=https://admin.noghtebar.ir
 ENV MULTI_APP=$MULTI_APP DRIVER_URL=$DRIVER_URL OWNER_URL=$OWNER_URL INSPECTOR_URL=$INSPECTOR_URL ADMIN_URL=$ADMIN_URL
 ARG GOOGLE_SITE_VERIFICATION=
 ARG BUSINESS_OPERATOR_NAME=
