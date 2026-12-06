@@ -3,7 +3,7 @@ set -euo pipefail
 umask 077
 
 root=/srv/noghtebar
-repository=noghtebar/AlamutBar
+repository_id=1484500273
 registry=ghcr.io/noghtebar/alamutbar
 services=(backend web driver owner inspector)
 
@@ -83,7 +83,7 @@ printf '%s\n' "$registry_token" | docker login ghcr.io -u "$actor" --password-st
 unset registry_token
 curl --fail --silent --show-error --location --retry 2 --max-time 120 \
     --proto '=https' --proto-redir '=https' \
-    --output "$work/source.tar.gz" "https://codeload.github.com/$repository/tar.gz/$revision"
+    --output "$work/source.tar.gz" "https://api.github.com/repositories/$repository_id/tarball/$revision"
 tar -xzf "$work/source.tar.gz" --directory "$next" --strip-components=1 --no-same-owner
 install -m 600 -- "$previous/.env" "$next/.env"
 install -m 600 -- "$previous/compose.override.yaml" "$next/compose.override.yaml"
